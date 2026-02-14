@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+    <html lang="en">
+    <head>
+      <meta charset="UTF-8">
+      <meta name="viewport" content="width=device-width, initial-scale=1.0">
+      <title>Job Monitor</title>
+      <style>
+        body {
+          font-family: Arial, sans-serif;
+          max-width: 800px;
+          margin: 0 auto;
+          padding: 20px;
+        }
+        .container {
+          border: 1px solid #ddd;
+          border-radius: 5px;
+          padding: 20px;
+          margin-bottom: 20px;
+        }
+        input, button {
+          margin: 5px 0;
+          padding: 8px;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        button {
+          background-color: #007bff;
+          color: white;
+          border: none;
+          cursor: pointer;
+        }
+        button:hover {
+          background-color: #0056b3;
+        }
+        .skills {
+          margin-top: 20px;
+        }
+      </style>
+    </head>
+    <body>
+      <h1>Job Monitor</h1>
+      <div class="container">
+        <h2>Upload CV</h2>
+        <form id="cvForm">
+          <input type="file" id="cvFile" accept=".pdf" required>
+          <button type="submit">Upload</button>
+        </form>
+        <div id="skills" class="skills"></div>
+      </div>
+
+      <div class="container">
+        <h2>Add Job Site</h2>
+        <form id="siteForm">
+          <input type="url" id="siteUrl" placeholder="https://example.com/jobs" required>
+          <button type="submit">Add</button>
+        </form>
+      </div>
+
+      <script>
+        document.getElementById('cvForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const file = document.getElementById('cvFile').files[0];
+          const formData = new FormData();
+          formData.append('cv', file);
+
+          const response = await fetch('/upload-cv', {
+            method: 'POST',
+            body: formData
+          });
+
+          const data = await response.json();
+          document.getElementById('skills').innerHTML = \`
+            <h3>Parsed Skills:</h3>
+            <p>\${data.skills.join(', ')}</p>
+          \`;
+        });
+
+        document.getElementById('siteForm').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const url = document.getElementById('siteUrl').value;
+          const response = await fetch('/add-job-site', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ url })
+          });
+          const data = await response.json();
+          alert(data.message);
+        });
+      </script>
+    </body>
+    </html>

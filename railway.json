@@ -1,0 +1,11 @@
+{
+      "build": {
+        "builder": "heroku/buildpacks:20"
+      },
+      "health": {
+        "http": {
+          "endpoint": "/",
+          "threshold": 3
+        }
+      }
+    }
